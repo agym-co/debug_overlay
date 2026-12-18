@@ -4,9 +4,16 @@ import 'package:flutter/material.dart';
 class DiagnosticLevelSelector extends StatelessWidget {
   const DiagnosticLevelSelector({
     super.key,
+    this.subject,
     required this.value,
     required this.onSelected,
   });
+
+  /// What the selector filters, like the title of its helper.
+  ///
+  /// It tells the selectors of several helpers apart for screen readers and
+  /// UI agents.
+  final String? subject;
 
   final DiagnosticLevel value;
   final ValueSetter<DiagnosticLevel> onSelected;
@@ -15,7 +22,9 @@ class DiagnosticLevelSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopupMenuButton(
       initialValue: value,
-      tooltip: 'Select the minimum diagnostics level to display',
+      tooltip: subject == null
+          ? 'Select the minimum diagnostics level to display'
+          : 'Filter $subject by level',
       onSelected: onSelected,
       itemBuilder: (context) => [
         for (final level in DiagnosticLevel.values)
@@ -43,6 +52,7 @@ class DiagnosticLevelSelector extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(StringProperty('subject', subject))
       ..add(EnumProperty('value', value))
       ..add(ObjectFlagProperty.has('onSelected', onSelected));
   }

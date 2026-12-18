@@ -32,7 +32,9 @@ class DebugHelper extends StatelessWidget {
               Expanded(
                 child: DefaultTextStyle(
                   style: context.textTheme.titleMedium!,
-                  child: title,
+                  // Screen readers and UI agents jump between helpers by
+                  // their titles.
+                  child: Semantics(container: true, header: true, child: title),
                 ),
               ),
               ...actions,
@@ -40,7 +42,11 @@ class DebugHelper extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Padding(padding: contentPadding, child: child),
+        // A node of its own reads plain text after the title, not before it.
+        Padding(
+          padding: contentPadding,
+          child: Semantics(container: true, child: child),
+        ),
       ],
     );
   }
@@ -90,10 +96,15 @@ class _DiagnosticsBasedDebugHelperState
 
   @override
   Widget build(BuildContext context) {
+    final subject = switch (widget.title) {
+      Text(:final data) => data,
+      _ => null,
+    };
     return DebugHelper(
       title: widget.title,
       actions: [
         DiagnosticLevelSelector(
+          subject: subject,
           value: _minLevel,
           onSelected: (level) => setState(() => _minLevel = level),
         ),
@@ -126,7 +137,9 @@ class _DiagnosticsBasedDebugHelperState
               child: Text('Empty', style: context.textTheme.bodySmall),
             );
           }
-          return widget.selectable ? SelectableText(text) : Text(text);
+          if (!widget.selectable) return Text(text);
+          // A selectable text reads as a field, which needs a name.
+          return Semantics(label: subject, child: SelectableText(text));
         },
       ),
     );

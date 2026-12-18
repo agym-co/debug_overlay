@@ -70,6 +70,10 @@ class _LogsDebugHelperState extends State<LogsDebugHelper> {
         ),
         sortButton,
         DiagnosticLevelSelector(
+          subject: switch (widget.title) {
+            Text(:final data) => data,
+            _ => null,
+          },
           value: _minLevel,
           onSelected: (level) => setState(() => _minLevel = level),
         ),
